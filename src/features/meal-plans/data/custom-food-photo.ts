@@ -6,9 +6,19 @@ import { compressImage } from '@/lib/compress-image';
 import type { Translator } from '@/core/i18n/messages';
 import type { messages } from '../messages';
 import type { CustomFoodInput, Food } from '../types';
-import { createCustomFood, updateCustomFood } from './custom-food';
+import { createCustomFood, updateCustomFood, updateCustomFoodPhoto } from './custom-food';
 
 const BUCKET = 'captain-food-photos';
+
+export async function saveFoodPhoto(id: string, file: File, t: Translator<typeof messages>): Promise<ActionResult<Food>> {
+  const client = await loadSupabaseBrowser();
+  const auth = await client.auth.getUser();
+  if (auth.error || !auth.data.user) return fail(t('signInFirst'));
+  const uploaded = await uploadCustomFoodPhoto(client, auth.data.user.id, file, t);
+  if (!uploaded.ok) return uploaded;
+  // Preserve the file if the response is lost: the row may already reference it.
+  return updateCustomFoodPhoto(id, uploaded.data);
+}
 
 export async function uploadCustomFoodPhoto(
   client: Awaited<ReturnType<typeof loadSupabaseBrowser>>, captainId: string, file: File, t: Translator<typeof messages>,

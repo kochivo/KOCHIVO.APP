@@ -21,6 +21,8 @@ import type { PortionItem } from '../../data/meal-portions';
 import { Button } from '@/ui/button';
 import { messages as redesignMessages } from './redesign/messages';
 import { messages as macroMessages } from '../v11/messages';
+import { FoodPhotoEditor } from '../food-photo-editor';
+import { useFoodPhoto } from '../../hooks/use-food-photo';
 
 const CustomFoodSheet = dynamic(() => import('../custom-food-sheet').then(module => module.CustomFoodSheet));
 const AlternativesSheet = dynamic(() => import('./alternatives-sheet').then(module => module.AlternativesSheet));
@@ -34,6 +36,7 @@ export function FoodRow({ item, update }: { item: MealItem; update: (change: (dr
   const [alternatives, setAlternatives] = useState(false);
   const rt = useT(redesignMessages), alternativeId = useId();
   const [error, setError] = useState('');
+  const { photo, setPhoto } = useFoodPhoto(item.food);
   const [editing, setEditing] = useState(false);
   const openerId = useId();
   const unit = item.food.units?.find(value => value.key === key);
@@ -44,7 +47,7 @@ export function FoodRow({ item, update }: { item: MealItem; update: (change: (dr
     <span className="hidden size-10 overflow-hidden rounded-xl border border-line bg-surface @[36rem]:block">
       {/* Food storage hosts vary by deployment. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {item.food.photo && <img src={foodPhotoUrl(item.food.photo)} alt="" width={40} height={40} loading="lazy" className="size-10 object-cover" />}
+      {(photo ?? item.food.photo) && <img src={foodPhotoUrl(photo ?? item.food.photo ?? '')} alt="" width={40} height={40} loading="lazy" className="size-10 object-cover" />}
     </span>
     <div className="col-span-full min-w-0 break-words @[36rem]:col-span-1">{name}{missing ? <small className="block text-micro text-warn">{t('missingValues')} · {item.food.custom && <button id={openerId} type="button" className={`${secondaryButtonClass} min-h-12 underline`} onClick={() => setEditing(true)}>{t('complete')}</button>} {t('countHint')}</small>
       : <small className="block whitespace-nowrap text-xs text-muted">{macroT('macros', { p: formatNumber(macrosFor(item.food, item.grams).protein, locale), c: formatNumber(macrosFor(item.food, item.grams).carbs, locale), f: formatNumber(macrosFor(item.food, item.grams).fat, locale) })}</small>}</div>
@@ -69,7 +72,8 @@ export function FoodRow({ item, update }: { item: MealItem; update: (change: (dr
     <span className={`font-display font-extrabold tabular-nums ${missing ? 'text-warn' : ''}`}>{missing ? t('unknown') : formatNumber(Math.round(macrosFor(item.food, item.grams).kcal), locale)}{!missing && <small className="block text-micro font-normal text-muted">{t('calorieUnit')}</small>}</span>
     <IconButton type="button" aria-label={t('remove', { name })} className="border border-danger/40 text-danger! grid min-h-12 min-w-12 place-items-center text-ink" onClick={() => update(draft => removeItem(draft, item.id))}><X aria-hidden className="size-4" /></IconButton>
     {error && <p role="alert" className="col-span-full text-danger">{error}</p>}
-    <div className="col-span-full"><Button id={alternativeId} variant="secondary" block={false} onClick={() => setAlternatives(true)}>{rt('alternatives', { n: item.alternatives.length })}</Button></div>
+    <div className="col-span-full flex flex-wrap gap-inline"><Button id={alternativeId} variant="secondary" block={false} onClick={() => setAlternatives(true)}>{rt('alternatives', { n: item.alternatives.length })}</Button>
+      <FoodPhotoEditor food={{ ...item.food, photo: photo === undefined ? item.food.photo : photo }} onSaved={setPhoto} /></div>
     {alternatives && <AlternativesSheet item={item} update={update} openerId={alternativeId} onClose={() => setAlternatives(false)} />}
     {editing && <CustomFoodSheet food={item.food} openerId={openerId} onClose={() => setEditing(false)} onSave={food => {
       update(draft => ({ ...draft, meals: draft.meals.map(meal => ({ ...meal, items: meal.items.map(row => ({ ...row,

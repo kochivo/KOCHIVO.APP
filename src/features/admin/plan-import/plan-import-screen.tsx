@@ -10,7 +10,7 @@ import { findImportCaptain, savePlanImport } from './actions';
 import { messages } from './messages';
 import { NutritionPreview } from './nutrition-preview';
 import { TrainingPreview } from './training-preview';
-import { portionKey, portionName, reviewNumber } from './import-review-model';
+import { portionGramsPerUnit, portionName, reviewNumber } from './import-review-model';
 import type { Review } from './import-review-model';
 
 const field = 'min-h-12 w-full rounded-control border border-line bg-surface px-stack text-ink';
@@ -76,7 +76,7 @@ export function PlanImportScreen() {
     return run('saving', async () => {
       if (review.kind === 'nutrition') {
         const invalid = review.plan.meals.flatMap(meal => meal.items).find(row => {
-          const grams = row.amount * (row.unit === 'g' ? 1 : reviewNumber(form, portionKey(row)));
+          const grams = row.amount * portionGramsPerUnit(form, row);
           return !Number.isFinite(grams) || grams < 5 || grams > 2000;
         });
         if (invalid) {
@@ -88,7 +88,7 @@ export function PlanImportScreen() {
       const plan = review.kind === 'nutrition' ? {
         targets: review.plan.targets, water: review.plan.water, meals: review.plan.meals.map(meal => ({
           name: meal.name, items: meal.items.map(row => ({ ...row, name: portionName(row),
-            gramsPerUnit: row.unit === 'g' ? 1 : reviewNumber(form, portionKey(row)) })),
+            gramsPerUnit: portionGramsPerUnit(form, row) })),
         })),
       } : {
         weeks: review.plan.weeks, days: review.plan.days.map((day, dayIndex) => ({

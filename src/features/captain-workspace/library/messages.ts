@@ -2,6 +2,12 @@ import { defineMessages } from '@/core/i18n/messages';
 
 export const messages = defineMessages({
   ar: {
+    editMedia: 'ضيف أو عدّل صور وفيديو التمرين',
+    mediaSection: 'صور وفيديو التمرين', exerciseImage: 'صورة التمرين', uploadVideo: 'ارفع فيديو من جهازك',
+    removeImage: 'احذف الصورة', removeVideoFile: 'إلغاء اختيار الفيديو',
+    mediaHint: 'اختياري. صورة JPG أو PNG أو WebP لحد 10 ميجابايت، وفيديو MP4 أو WebM لحد 25 ميجابايت. ملف الفيديو المختار بياخد مكان الرابط عند الحفظ. روابط الوسائط عامة؛ ارفع شرح التمرين من غير بيانات شخصية.',
+    mediaFailed: 'رفع الوسائط مكملش. راجع نوع الملف وحجمه وجرب تاني.',
+    chooseAnImage: 'اختار صورة', invalidImageSettings: 'إعدادات الصورة مش صالحة', imageIsTooLargeOrUnsupportedChoose: 'اختار صورة أصغر أو بصيغة مدعومة',
     unavailable: 'التمرين ده مش متاح', backToLibrary: 'ارجع للمكتبة', lookupFailed: 'مقدرناش ندور على تمرين مشابه',
     videoSection: 'الفيديو', videoUploadLater: 'رفع GIF هييجي بعدين', chooseOne: 'اختار واحدة',
     remove: 'احذف', nameError: 'اكتب الاسم بالعربي، بحد أقصى 60 حرف.', nameEnError: 'الاسم بالإنجليزي أقصى حاجة 120 حرف.',
@@ -34,6 +40,12 @@ export const messages = defineMessages({
     'count.other': "{count} تمرين",
   },
   get arStd() { return process.env.NEXT_PUBLIC_INTERNATIONAL === '1' ? {
+    editMedia: 'أضف أو عدّل صور وفيديو التمرين',
+    mediaSection: 'صور وفيديو التمرين', exerciseImage: 'صورة التمرين', uploadVideo: 'ارفع فيديو من جهازك',
+    removeImage: 'احذف الصورة', removeVideoFile: 'إلغاء اختيار الفيديو',
+    mediaHint: 'اختياري. صورة JPG أو PNG أو WebP حتى 10 ميجابايت، وفيديو MP4 أو WebM حتى 25 ميجابايت. يحل الملف المختار محل الرابط عند الحفظ. روابط الوسائط عامة؛ ارفع شرح التمرين دون بيانات شخصية.',
+    mediaFailed: 'تعذّر رفع الوسائط. راجع نوع الملف وحجمه وحاول مجددًا.',
+    chooseAnImage: 'اختر صورة', invalidImageSettings: 'إعدادات الصورة غير صالحة', imageIsTooLargeOrUnsupportedChoose: 'اختر صورة أصغر أو بصيغة مدعومة',
     unavailable: 'هذا التمرين غير متاح', backToLibrary: 'العودة إلى المكتبة', lookupFailed: 'تعذّر البحث عن تمرين مشابه',
     videoSection: 'الفيديو', videoUploadLater: 'سيتاح رفع GIF لاحقًا', chooseOne: 'اختر واحدة',
     remove: 'احذف', nameError: 'أدخل الاسم بالعربية، بحد أقصى 60 حرفًا.', nameEnError: 'الاسم بالإنجليزية بحد أقصى 120 حرفًا.',
@@ -66,6 +78,12 @@ export const messages = defineMessages({
     'count.other': "{count} تمرين",
   } as const : undefined; },
   en: {
+    editMedia: 'Add or edit exercise images and video',
+    mediaSection: 'Exercise images and video', exerciseImage: 'Exercise image', uploadVideo: 'Upload a video',
+    removeImage: 'Remove image', removeVideoFile: 'Clear selected video',
+    mediaHint: 'Optional. JPG, PNG or WebP image up to 10 MB; MP4 or WebM video up to 25 MB. A selected video replaces the link on save. Media URLs are public; upload exercise demonstrations without personal information.',
+    mediaFailed: 'Could not upload media. Check the file type and size, then try again.',
+    chooseAnImage: 'Choose an image', invalidImageSettings: 'Invalid image settings', imageIsTooLargeOrUnsupportedChoose: 'Choose a smaller image or a supported format',
     unavailable: 'This exercise is unavailable', backToLibrary: 'Return to library', lookupFailed: 'Could not check for similar exercises',
     videoSection: 'Video', videoUploadLater: 'GIF upload coming later', chooseOne: 'Choose one',
     remove: 'Remove', nameError: 'Enter an Arabic name, up to 60 characters.', nameEnError: 'English name must be at most 120 characters.',

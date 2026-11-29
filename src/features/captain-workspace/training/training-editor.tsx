@@ -17,6 +17,7 @@ import { completeCustomExerciseReturn } from './custom-exercise';
 import { uuidv7 } from '@/core/offline/ids';
 import { messages } from './messages';
 import { DayRail } from './day-rail';
+import type { LibraryExercise } from '@/features/programs';
 import { DaySummary } from './day-summary';
 import { WarmupBlock } from './warmup-block';
 import { CardioBlock } from './cardio-block';
@@ -53,6 +54,7 @@ export function TrainingEditor({ playerId, playerName, remainingDays, playerFact
   const [sent, setSent] = useState(false);
   const [assigning, setAssigning] = useState(false);
   const [returnError, setReturnError] = useState('');
+  const [mediaLibrary, setMediaLibrary] = useState<Record<string, LibraryExercise>>({});
   const handlingReturn = useRef('');
   const draft = state.draft;
   const { update: updateDraft, flush: flushDraft } = state;
@@ -141,9 +143,7 @@ export function TrainingEditor({ playerId, playerName, remainingDays, playerFact
     {choosing ? <><StartChoice templates={templates} onTemplates={() => setTemplates(value => !value)} onStart={id => void start(id)} busy={pending} />
       {draft && <Button variant="secondary" disabled={pending} className="min-h-12" onClick={() => setChoosing(false)}>{t('cancel')}</Button>}</> :
       draft && <fieldset disabled={pending} className="min-w-0 space-y-card-gap">
-          <div className={!template && draft.player_id
-            ? 'min-w-0 space-y-card-gap [&>nav]:static [&>nav]:flex-row [&>nav]:overflow-x-auto'
-            : 'grid min-w-0 items-start gap-card-gap @min-[760px]:grid-cols-[12rem_minmax(0,1fr)]'}>
+          <div className="grid min-w-0 items-start gap-card-gap md:grid-cols-[12rem_minmax(0,1fr)]">
             <DayRail draft={draft} selectedId={day?.id} onSelect={setSelected} update={update} />
             <div className="min-w-0 space-y-card-gap">
               {!template && playerFacts && <TrainingFacts {...playerFacts} locale={locale} draft={draft} day={day} />}
@@ -155,7 +155,8 @@ export function TrainingEditor({ playerId, playerName, remainingDays, playerFact
                 <DaySummary day={day} update={update} />
                 <div className="glass space-y-stack rounded-card border border-dashed border-line-soft p-card text-faint"><p>{et('rest')}</p><Button variant="secondary" className="min-h-12" onClick={() => update(current => restDay(current, day.id, false))}><Dumbbell aria-hidden className="size-4" />{et('restore')}</Button></div>
               </> : <>
-                <DayExercises key={day.id} day={day} update={update} flush={state.flush}
+                <DayExercises key={day.id} day={day} update={update} flush={state.flush} mediaLibrary={mediaLibrary}
+                  onMediaSaved={library => setMediaLibrary(current => ({ ...current, [library.id]: library }))}
                   injuries={!template && draft.player_id ? playerFacts?.profile.intake?.injuries : undefined}
                   candidates={!template && draft.player_id ? playerFacts?.candidates : undefined} />
                 <DaySummary day={day} update={update} />

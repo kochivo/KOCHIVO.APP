@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import { loadExerciseForm, loadExerciseNames, saveCustom } from '../training/data/editor-actions';
+import { loadExerciseForm, loadExerciseNames, saveCustom, saveExerciseMedia } from '../training/data/editor-actions';
 import { normalizeExerciseName, similarExercise } from './similar-exercise';
 import { exerciseReturnPath, refreshSavedExercise } from './exercise-form';
 import { resourceStore } from '@/core/resource/store';
@@ -46,6 +46,22 @@ it('saves every existing column and falls back to the trimmed Arabic name', asyn
 it('keeps an explicit English name', async () => {
   await saveCustom({ ...input, nameEn: ' Squat ' });
   expect(state.writes[0]?.name_en).toBe('Squat');
+});
+it('updates only media without revalidating imported names or muscle labels', async () => {
+  await saveExerciseMedia({ video: 'https://example.com/demo.mp4', mediaPath: `exercise-media/captain/${id}.jpg` }, id);
+  expect(state.writes[0]).toEqual({ video_url: 'https://example.com/demo.mp4', media_path: `exercise-media/captain/${id}.jpg` });
+});
+it('saves an owned image and preserves existing media when no replacement is supplied', async () => {
+  await saveCustom({ ...input, mediaPath: `exercise-media/captain/${id}.jpg` });
+  expect(state.writes[0]?.media_path).toBe(`exercise-media/captain/${id}.jpg`);
+  await saveCustom(input, id);
+  expect(state.writes[1]).not.toHaveProperty('media_path');
+  await saveCustom({ ...input, mediaPath: null }, id);
+  expect(state.writes[2]?.media_path).toBeNull();
+});
+it.each(['exercise-media/other/file.jpg', 'exercise-media/captain/../other/file.jpg', 'https://elsewhere/image.jpg'])('rejects foreign or invalid media paths: %s', async mediaPath => {
+  expect(await saveCustom({ ...input, mediaPath })).toHaveProperty('error');
+  expect(state.writes).toEqual([]);
 });
 it.each([
   { name: '' }, { name: 'x'.repeat(61) }, { target: 'x'.repeat(41) },

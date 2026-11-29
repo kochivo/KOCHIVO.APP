@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
 vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined }) }));
-import { createCustomFood, updateCustomFood, deleteCustomFood } from './data/custom-food';
+import { createCustomFood, updateCustomFood, updateCustomFoodPhoto, deleteCustomFood } from './data/custom-food';
 import { searchFoods } from './data/foods';
 
 const mocks = vi.hoisted(() => ({ insert: vi.fn(), update: vi.fn(), delete: vi.fn(), remove: vi.fn(), eq: vi.fn(), is: vi.fn(), getUser: vi.fn(), getClaims: vi.fn(), single: vi.fn(), maybeSingle: vi.fn() }));
@@ -35,6 +35,12 @@ beforeEach(() => {
 it('converts edits per 100g and restricts them to the caller', async () => {
   await updateCustomFood(captain, input);
   expect(mocks.update).toHaveBeenCalledWith(expect.objectContaining({ kcal_per_100g: 133.3, protein_per_100g: 6.7 }));
+  expect(mocks.eq).toHaveBeenCalledWith('owner_id', captain);
+});
+it('updates only the owned food photo and leaves all nutrition and portion values unchanged', async () => {
+  const path = `captain-food-photos/${captain}/${captain}.jpg`;
+  await updateCustomFoodPhoto(captain, path);
+  expect(mocks.update).toHaveBeenCalledWith({ photo_path: path });
   expect(mocks.eq).toHaveBeenCalledWith('owner_id', captain);
 });
 it('persists bilingual names and household units through the existing writer', async () => {

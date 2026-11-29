@@ -2,6 +2,10 @@ import { defineMessages } from '@/core/i18n/messages';
 
 export const messages = defineMessages({
   ar: {
+    conversionMl: 'وزن 100 مل من {name} بالجرام', conversionCup: 'وزن كوب واحد من {name} بالجرام',
+    conversionPiece: 'وزن حبة واحدة من {name} بالجرام', sourcePortion: 'الكمية المكتوبة في الشيت: {n} {unit}',
+    conversionHint: 'الشيت كاتب بعض الأكلات بالعدد أو بالمل أو بالكوب. محتاجين وزن الوحدة مرة واحدة عشان نحول الحصة لجرامات ونحافظ على حساباتها. اكتب وزن الجزء اللي بيتاكل، من غير قشر أو عبوة. لو مش عارف الوزن، راجعه مع الكابتن بدل التخمين.',
+    cup: 'كوب', roundedTargets: 'أهداف اليوم هتتحفظ مقربة لأقرب رقم صحيح. القيم الأصلية بكسورها موجودة في تفاصيل الشيت.',
     title: 'استيراد خطط الأكل والتمارين', back: 'لوحة الإدارة', email: 'إيميل الكابتن', find: 'دور على الحساب',
     finding: 'بندور على الحساب…', missing: 'مفيش حساب كابتن معتمد بالإيميل ده.', found: 'القالب هيتحفظ في مكتبة الحساب ده.',
     kind: 'نوع الخطة', training: 'تمارين', nutrition: 'أكل', file: 'شيت Excel', name: 'اسم القالب',
@@ -27,6 +31,10 @@ export const messages = defineMessages({
     empty: 'اختار الكابتن وارفع الشيت عشان تظهر المعاينة.',
   },
   arStd: {
+    conversionMl: 'وزن 100 مل من {name} بالجرام', conversionCup: 'وزن كوب واحد من {name} بالجرام',
+    conversionPiece: 'وزن حبة واحدة من {name} بالجرام', sourcePortion: 'الكمية في الملف: {n} {unit}',
+    conversionHint: 'بعض الأطعمة مسجلة بالعدد أو بالملليلتر أو بالكوب. نحتاج وزن الوحدة مرة واحدة لتحويل الحصة إلى جرامات والحفاظ على حساباتها. أدخل وزن الجزء القابل للأكل دون القشر أو العبوة. راجع المدرب إذا لم تعرف الوزن.',
+    cup: 'كوب', roundedTargets: 'تُحفظ الأهداف اليومية مقربة إلى أقرب عدد صحيح. تبقى القيم الأصلية بكسورها في تفاصيل الملف.',
     title: 'استيراد خطط التغذية والتمارين', back: 'لوحة الإدارة', email: 'البريد الإلكتروني للمدرب', find: 'ابحث عن الحساب',
     finding: 'جارٍ البحث عن الحساب…', missing: 'لا يوجد حساب مدرب معتمد بهذا البريد.', found: 'سيُحفظ القالب في مكتبة هذا الحساب.',
     kind: 'نوع الخطة', training: 'تمارين', nutrition: 'تغذية', file: 'ملف Excel', name: 'اسم القالب',
@@ -52,6 +60,10 @@ export const messages = defineMessages({
     empty: 'اختر المدرب وارفع الملف لعرض المعاينة.',
   },
   en: {
+    conversionMl: 'Weight of 100 ml of {name}, in grams', conversionCup: 'Weight of one cup of {name}, in grams',
+    conversionPiece: 'Weight of one piece of {name}, in grams', sourcePortion: 'Workbook portion: {n} {unit}',
+    conversionHint: 'Some foods use pieces, millilitres or cups. Enter the unit weight once to convert servings to grams and preserve their calculations. Weigh the edible portion without shells or packaging. Check with the coach if the weight is unknown.',
+    cup: 'cup', roundedTargets: 'Daily targets are saved rounded to whole numbers. Original decimal values remain in workbook details.',
     title: 'Import nutrition and training plans', back: 'Admin dashboard', email: 'Coach email', find: 'Find account',
     finding: 'Finding account…', missing: 'No approved coach matches this email.', found: 'The template will be saved to this account.',
     kind: 'Plan type', training: 'Training', nutrition: 'Nutrition', file: 'Excel workbook', name: 'Template name',

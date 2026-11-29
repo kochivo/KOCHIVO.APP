@@ -1,5 +1,6 @@
 import { sheetNumber } from './sheet-values';
 import type { Sheet } from './sheet-values';
+import { canonicalTrainingRow, trainingColumns } from './training-columns';
 
 export type SheetExercise = {
   name: string; sets: number; repsMin: number; repsMax: number | null; rest: number | null;
@@ -29,13 +30,14 @@ function exerciseFromRow(row: string[]): SheetExercise {
 }
 
 function generalWarmup(rows: string[][]) {
-  const phase = rows.findIndex(row => /phase\s+1.*upper/i.test(row[0] ?? '') && /phase\s+1.*lower/i.test(row[5] ?? ''));
+  const phase = rows.findIndex(row => /phase\s+1.*upper/i.test(row[0] ?? '') && row.some(value => /phase\s+1.*lower/i.test(value)));
   const items: { upper: WarmupItem[]; lower: WarmupItem[] } = { upper: [], lower: [] };
   if (phase < 0) return items;
+  const lowerColumn = rows[phase]?.findIndex(value => /phase\s+1.*lower/i.test(value)) ?? 5;
   for (const row of rows.slice(phase + 2)) {
     if (/phase\s+2/i.test(row[0] ?? '')) break;
     for (const [part, ordinalCol, nameCol, repsCol, levelCol] of [
-      ['upper', 0, 1, 2, 4], ['lower', 5, 6, 12, 14],
+      ['upper', 0, 1, 2, 4], ['lower', lowerColumn, lowerColumn + 1, lowerColumn + 7, lowerColumn + 9],
     ] as const) {
       const name = row[nameCol], reps = row[repsCol];
       const amount = Number(reps?.match(/^(\d+)\s+reps?\b/i)?.[1]);
@@ -49,12 +51,14 @@ function generalWarmup(rows: string[][]) {
 }
 
 function parseWeek({ rows }: Sheet): TrainingDay[] {
-  const header = rows.findIndex(row => /^(التمرين|exercise)$/i.test(row[1] ?? '')
-    && /المجاميع|sets/i.test(row[2] ?? '') && row[3]?.toUpperCase() === 'RIR');
+  const header = rows.findIndex(row => trainingColumns(row) !== null);
   if (header < 0) throw new Error('unknownFormat');
+  const columns = trainingColumns(rows[header] ?? []);
+  if (!columns) throw new Error('unknownFormat');
   const days: TrainingDay[] = [];
   const warmup = generalWarmup(rows);
-  for (const row of rows.slice(header + 1)) {
+  for (const sourceRow of rows.slice(header + 1)) {
+    const row = canonicalTrainingRow(sourceRow, columns);
     const name = row[1];
     if (!name) continue;
     if (/weekly training volume|حجم التدريب/i.test(name)) break;

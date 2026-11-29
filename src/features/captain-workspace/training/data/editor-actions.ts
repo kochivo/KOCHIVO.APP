@@ -9,6 +9,7 @@ import type { LibraryExercise } from '@/features/programs';
 import { messages } from '../messages';
 import { messages as formMessages } from '../../library/messages';
 import type { ExerciseName } from '../../library/similar-exercise';
+import { cleanupExerciseMedia } from '../../library/data/exercise-media-cleanup';
 
 const custom = z.object({ name: z.string().trim().min(1).max(60),
   nameEn: z.string().trim().max(120).default(''),
@@ -16,6 +17,7 @@ const custom = z.object({ name: z.string().trim().min(1).max(60),
   equipment: z.enum(['', 'barbell', 'dumbbell', 'machine', 'cable', 'body weight', 'kettlebell', 'resistance band', 'treadmill', 'stairmaster']), target: z.string().trim().max(40),
   secondaryMuscles: z.array(z.string().trim().min(1).max(40)).max(6).default([]),
   instructions: z.array(z.string().trim().min(1).max(160)).max(8).default([]),
+  mediaPath: z.string().max(200).nullable().optional(),
   video: z.union([z.literal(''), z.url().max(500).refine(value => value.startsWith('https://'))]),
 }).refine(value => value.bodyPart === 'cardio' || !['treadmill', 'stairmaster'].includes(value.equipment), { path: ['equipment'] });
 const exerciseColumns = 'id,name_ar,name_en,body_part,equipment,media_path,owner_id,target,video_url,secondary_muscles,instructions_ar,archived_at' as const;
@@ -39,14 +41,21 @@ export async function saveCustom(input: unknown, id?: string): Promise<{ data: L
   try {
     const { client, owner: captain } = await captainClient();
     const value = parsed.data;
+    if (value.mediaPath && !new RegExp(`^exercise-media/${captain}/[a-f0-9-]{36}\\.(jpg|webp|gif)$`).test(value.mediaPath)) {
+      return { error: t('saveError') };
+    }
     const row = {
+      ...(value.mediaPath !== undefined ? { media_path: value.mediaPath } : {}),
       name_ar: value.name, name_en: value.nameEn || value.name, body_part: value.bodyPart,
       equipment: value.equipment || null, secondary_muscles: value.secondaryMuscles, instructions_ar: value.instructions,
       target: value.target || null, video_url: value.video || null,
     };
+    const previous = id ? await client.from('exercises').select('media_path,video_url').eq('id', id).eq('owner_id', captain).maybeSingle() : null;
+    if (previous?.error) return { error: t('saveError') };
     const request = id ? client.from('exercises').update(row).eq('id', id).eq('owner_id', captain)
       : client.from('exercises').insert({ ...row, id: uuidv7(), owner_id: captain });
     const result = await request.select(exerciseColumns).single();
+    if (!result.error) await cleanupExerciseMedia(client, captain, previous?.data ?? null, result.data);
     return result.error ? { error: t('saveError') } : { data: { ...result.data, is_own: true } };
   } catch (error) { unstable_rethrow(error); return { error: t('saveError') }; }
 }
@@ -59,6 +68,23 @@ export async function loadExerciseForm(id: string): Promise<{ data: LibraryExerc
     if (result.error) return { error: t('error') };
     return { data: result.data ? { ...result.data, is_own: true } : null };
   } catch (error) { unstable_rethrow(error); return { error: t('error') }; }
+}
+export async function saveExerciseMedia(input: unknown, id: string): ReturnType<typeof saveCustom> {
+  const t = await getT(formMessages);
+  const parsed = z.object({ video: custom.shape.video, mediaPath: custom.shape.mediaPath }).safeParse(input);
+  if (!parsed.success || !z.uuid().safeParse(id).success) return { error: t('saveError') };
+  try {
+    const { client, owner } = await captainClient();
+    const value = parsed.data;
+    if (value.mediaPath && !new RegExp(`^exercise-media/${owner}/[a-f0-9-]{36}\\.(jpg|webp|gif)$`).test(value.mediaPath)) return { error: t('saveError') };
+    const previous = await client.from('exercises').select('media_path,video_url').eq('id', id).eq('owner_id', owner).maybeSingle();
+    if (previous.error) return { error: t('saveError') };
+    const result = await client.from('exercises').update({ video_url: value.video || null,
+      ...(value.mediaPath !== undefined ? { media_path: value.mediaPath } : {}),
+    }).eq('id', id).eq('owner_id', owner).select(exerciseColumns).single();
+    if (!result.error) await cleanupExerciseMedia(client, owner, previous.data, result.data);
+    return result.error ? { error: t('saveError') } : { data: { ...result.data, is_own: true } };
+  } catch (error) { unstable_rethrow(error); return { error: t('saveError') }; }
 }
 export async function loadExerciseNames() {
   const t = await getT(formMessages);

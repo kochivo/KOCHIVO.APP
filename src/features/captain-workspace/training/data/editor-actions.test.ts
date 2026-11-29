@@ -11,6 +11,7 @@ vi.mock('@/core/supabase/server', () => ({ supabaseServer: async () => ({
     let operation = '';
     const request = {
       select: () => request,
+      maybeSingle: async () => ({ data: null, error: null }),
       eq: (key: string, value: string) => { state.eq(table, key, value); return request; },
       insert: (value: object) => { operation = 'insert'; state.insert(value); return request; },
       update: (value: object) => { operation = 'update'; state.update(value); return request; },

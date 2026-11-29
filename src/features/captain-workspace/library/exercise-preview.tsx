@@ -21,7 +21,7 @@ export const secondaryOptions = [
 ] as const;
 export type ExerciseValues = {
   name: string; nameEn: string; bodyPart: string; target: string; equipment: string;
-  secondaryMuscles: string[]; instructions: string[]; video: string;
+  secondaryMuscles: string[]; instructions: string[]; video: string; mediaPath?: string | null;
 };
 
 export function ExercisePreview({ values }: { values: ExerciseValues }) {

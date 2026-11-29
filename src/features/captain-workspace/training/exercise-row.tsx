@@ -21,16 +21,18 @@ import { InjuryNote } from './injury-note';
 import type { TaggedExercise } from './fit-checks';
 import { messages as setMessages } from '@/lib/training/messages';
 import { messages as phoneMessages } from './phone/messages';
+import { ExerciseMediaButton } from '../library/exercise-media-button';
 
 const AlternativesSheet = dynamic(() => import('./alternatives-sheet').then(module => module.AlternativesSheet));
 const SetsSheet = dynamic(() => import('./sets-sheet').then(module => module.SetsSheet));
 
 export type Patch = Partial<Pick<DraftExercise, 'sets' | 'reps_min' | 'reps_max' | 'rest_seconds' | 'rir' | 'notes' |
   'alternatives' | 'set_plan' | 'alternative_library'>>;
-export function TrainingExerciseRow({ row, onPatch, onRemove, onMove, onLink, first, last, groupStart, groupEnd, groupLabel, groupRest, onLinkAbove, onThird, tag, dragProps, style, injuries = [], candidates = [], onReplace }: {
+export function TrainingExerciseRow({ row, onPatch, onRemove, onMove, onLink, first, last, groupStart, groupEnd, groupLabel, groupRest, onLinkAbove, onThird, tag, dragProps, style, injuries = [], candidates = [], onReplace, onMediaSaved }: {
   row: DraftExercise; onPatch: (patch: Patch) => void; onRemove: () => void; onMove: (delta: -1 | 1) => void;
   onLink: () => void; first: boolean; last: boolean; groupStart?: boolean; tag?: string | null; dragProps: ButtonHTMLAttributes<HTMLButtonElement>; style?: CSSProperties;
   injuries?: readonly string[]; candidates?: readonly TaggedExercise[]; onReplace?: (library: LibraryExercise) => void;
+  onMediaSaved?: (library: LibraryExercise) => void;
   groupEnd?: boolean; groupLabel?: string | null; groupRest?: number; onLinkAbove?: () => void; onThird?: () => void;
 }) {
   const t = useT(messages), wt = useT(workspaceMessages), tt = useT(trainingMessages), [open, setOpen] = useState(false);
@@ -69,6 +71,7 @@ export function TrainingExerciseRow({ row, onPatch, onRemove, onMove, onLink, fi
         onKeyDown={event => { if (event.key === 'ArrowUp' || event.key === 'ArrowDown') { event.preventDefault(); onMove(event.key === 'ArrowUp' ? -1 : 1); } }}><GripVertical aria-hidden className="size-4" /></Button>
     </div>
     {onReplace && <InjuryNote exerciseId={row.exercise_id} injuries={injuries} candidates={candidates} onReplace={onReplace} />}
+    {row.library && (row.library.is_own || row.library.owner_id) && <ExerciseMediaButton exercise={row.library} onSaved={library => onMediaSaved?.(library)} />}
     {open && <div id={`exercise-${row.id}`} className="space-y-stack px-page-x pb-card pt-inline">
       <ExerciseFields row={row} onPatch={onPatch} />
       <textarea aria-label={t('note')} placeholder={t('note')} value={row.notes ?? ''} maxLength={200} rows={2} className={`${editableFieldClass} min-h-12 w-full rounded-control border border-line bg-surface px-card py-stack text-sm text-ink`} onChange={event => onPatch({ notes: event.target.value || null })} />

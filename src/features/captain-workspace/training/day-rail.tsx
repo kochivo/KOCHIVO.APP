@@ -17,7 +17,7 @@ export function DayRail({ draft, selectedId, onSelect, update }: { draft: Progra
   const t = useT(messages), pt = useT(programMessages), [showRest, setShowRest] = useState(false);
   const phone = useT(phoneMessages), enabled = captainWorkspaceEnabled();
   const rests = draft.days.filter(day => day.is_rest_day);
-  return <nav aria-label={t('rail')} className={`glass flex min-w-0 gap-inline overflow-x-auto rounded-card p-inline @min-[760px]:flex-col${enabled ? ' max-md:flex-row! max-md:border-0 max-md:bg-none max-md:p-0 max-md:shadow-none' : ''}`}>
+  return <nav aria-label={t('rail')} className={`glass flex min-w-0 gap-inline overflow-x-auto rounded-card p-inline md:flex-col md:overflow-visible${enabled ? ' max-md:flex-row! max-md:border-0 max-md:bg-none max-md:p-0 max-md:shadow-none' : ''}`}>
     {draft.days.filter(day => !day.is_rest_day || day.id === selectedId).map(day => <button key={day.id} aria-pressed={selectedId === day.id} onClick={() => onSelect(day.id)} className={`${clickableClass} min-h-16 min-w-[140px] shrink-0 rounded-card border px-card py-stack text-start ${selectedId === day.id ? 'border-lime bg-lime-soft' : 'border-line-soft'}${enabled ? ' max-md:min-h-12 max-md:min-w-12 max-md:rounded-control max-md:border-transparent max-md:bg-surface max-md:px-stack max-md:py-0 max-md:aria-pressed:bg-surface-raised' : ''}`}>
       {enabled && <span className="text-xs text-muted md:hidden">{phone('day', { n: draft.days.indexOf(day) + 1 })}</span>}
       <b className={`block text-sm font-medium ${selectedId === day.id ? 'text-lime' : ''}${enabled ? ' max-md:hidden' : ''}`}>{day.title || pt(day.weekday == null ? 'newDay' : weekdays[day.weekday] ?? 'sat')}</b>

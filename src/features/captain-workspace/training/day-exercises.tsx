@@ -36,10 +36,11 @@ export function applyCustomExercise(draft: ProgramDraft, programId: string, dayI
     ? addExercise(draft, dayId, library, rowId) : draft;
 }
 
-export function DayExercises({ day, update, flush, injuries = [], candidates = [] }: {
+export function DayExercises({ day, update, flush, injuries = [], candidates = [], mediaLibrary = {}, onMediaSaved }: {
   day: DraftDay; update: (operation: (draft: ProgramDraft) => ProgramDraft) => void;
   flush: () => Promise<boolean>;
   injuries?: readonly string[]; candidates?: readonly TaggedExercise[];
+  mediaLibrary?: Readonly<Record<string, LibraryExercise>>; onMediaSaved?: (library: LibraryExercise) => void;
 }) {
   const t = useT(messages), pt = useT(programMessages), et = useT(editorMessages);
   const enabled = captainWorkspaceEnabled();
@@ -67,7 +68,9 @@ export function DayExercises({ day, update, flush, injuries = [], candidates = [
       <span className="text-xs text-muted">{day.exercises.length ? et('minutes', { n: summary.minutes + warmupMinutes(day.warmup) }) : et('unknownDuration')}</span></div>
     {!day.exercises.length && <p className="p-card text-sm text-faint">{t('noExercises')}</p>}
     <p aria-live="polite" aria-atomic="true" className="sr-only">{announcement}</p>
-    <ol ref={listRef} className={enabled ? 'max-md:space-y-card-gap' : undefined}>{day.exercises.map((row, index) => {
+    <ol ref={listRef} className={enabled ? 'max-md:space-y-card-gap' : undefined}>{day.exercises.map((source, index) => {
+      const row = { ...source, library: mediaLibrary[source.exercise_id] ?? source.library,
+        alternative_library: source.alternative_library?.map(value => mediaLibrary[value.id] ?? value) };
       const previous = day.exercises[index - 1], following = day.exercises[index + 1];
       const members = day.exercises.filter(item => row.superset_group !== null && item.superset_group === row.superset_group);
       const groupStart = members.length > 1 && previous?.superset_group !== row.superset_group;
@@ -81,6 +84,7 @@ export function DayExercises({ day, update, flush, injuries = [], candidates = [
       first={index === 0} last={index === day.exercises.length - 1} onLink={() => link(row.id)}
       dragProps={handleProps(row.id)} style={rowStyle(index)}
       onPatch={patch => update(draft => updateExercise(draft, day.id, row.id, patch))}
+      onMediaSaved={onMediaSaved}
       onRemove={() => update(draft => removeExercise(draft, day.id, row.id))}
       onMove={delta => move(row.id, index + delta)} />;
     })}</ol>

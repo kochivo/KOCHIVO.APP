@@ -25,6 +25,31 @@ const week = {
 };
 
 describe('admin workbook import', () => {
+  it('accepts cup portions and decimal daily targets from Ahmed’s diet', () => {
+    const rows = [['', 'TOTAL KCAL'], ['', '1997.3', '175.1', '', '178.6', '', '55.8'],
+      ...nutrition.map((row, index) => index === 3
+        ? ['1', 'جبنة قريش', '1.2', 'كوب', '181.4', '26.1', '16.8', '0.7'] : row)];
+    const result = parseNutritionSheet(rows);
+    expect(result.targets).toEqual({ kcal: 1997.3, protein: 175.1, carbs: 178.6, fat: 55.8 });
+    expect(result.meals[0]?.items[0]).toMatchObject({ amount: 1.2, unit: 'cup' });
+  });
+
+  it('maps reordered training columns and keeps tilde RIR targets for review', () => {
+    const rows = [
+      ['#', 'التمرين', 'مثال', 'العضلة', 'مجاميع التسخين', 'المجاميع الفعلية', 'التكرارات المستهدفة', 'RIR',
+        'المجموعة الأولى', '', 'المجموعة التانية', '', 'الراحة', 'الأسبوع الماضي (أعلى وزن)', 'تم ✔', 'ملاحظات خاصة'],
+      ['', 'TORSO A'],
+      ['', 'Press', 'example', 'صدر', '2~1', '2', '6-8', '2~1', '25', '8', '25', '8', '', '', '', 'Coach note'],
+      ['', 'WEEKLY TRAINING VOLUME'],
+      ['PHASE 1 UPPER', '', '', '', '', '', 'PHASE 1 LOWER'],
+      ['#', 'EXERCISE', 'REPS', '', 'LEVEL', '', '#', 'EXERCISE', '', '', '', '', '', 'REPS', '', 'LEVEL'],
+      ['1', 'Pallof Press', '10 reps', '', 'LIGHT', '', '1', 'Hip rotation', '', '', '', '', '', '10 reps', '', 'LIGHT'],
+    ];
+    expect(parseTrainingSheets([{ name: 'Week 1', rows }]).days[0]).toMatchObject({
+      exercises: [{ name: 'Press', sets: 2, repsMin: 6, repsMax: 8, muscle: 'صدر', rirText: '2~1', note: 'Coach note' }],
+      warmup: [{ name: 'Pallof Press', amount: 10 }],
+    });
+  });
   it('keeps portion units and macros and skips meal subtotals', () => {
     expect(parseNutritionSheet(nutrition).meals).toEqual([{ name: 'الفطار', items: [
       { name: 'لبن', amount: 400, unit: 'ml', kcal: 138, protein: 13, carbs: 18, fat: 1.6, note: 'جهينة' },

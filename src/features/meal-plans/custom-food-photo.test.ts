@@ -1,9 +1,9 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import { saveCustomFood } from './data/custom-food-photo';
+import { saveCustomFood, saveFoodPhoto } from './data/custom-food-photo';
 import { createT } from '@/core/i18n/messages';
 import { messages } from './messages';
 const mocks = vi.hoisted(() => ({ upload: vi.fn(), remove: vi.fn(), create: vi.fn(), update: vi.fn(), compress: vi.fn() }));
-vi.mock('./data/custom-food', () => ({ createCustomFood: mocks.create, updateCustomFood: mocks.update }));
+vi.mock('./data/custom-food', () => ({ createCustomFood: mocks.create, updateCustomFood: mocks.update, updateCustomFoodPhoto: mocks.update }));
 vi.mock('@/lib/compress-image', () => ({ compressImage: mocks.compress }));
 vi.mock('@/core/supabase/lazy', () => ({ loadSupabaseBrowser: async () => ({
   auth: { getUser: async () => ({ data: { user: { id: 'captain' } }, error: null }) },
@@ -57,4 +57,15 @@ it('cleans a replacement upload when an edit fails', async () => {
   mocks.update.mockRejectedValue(new Error('update failed'));
   await expect(saveCustomFood(input, file, t, 'food')).resolves.toEqual({ ok: false, error: t('couldntSaveTryAgain') });
   expect(mocks.remove).toHaveBeenCalledWith([mocks.upload.mock.calls[0]?.[0]]);
+});
+it('saves a photo without submitting nutrition, names or units', async () => {
+  mocks.update.mockResolvedValue({ ok: true, data: { id: 'food' } });
+  await saveFoodPhoto('food', file, t);
+  expect(mocks.update).toHaveBeenCalledWith('food', `captain-food-photos/${mocks.upload.mock.calls[0]?.[0]}`);
+  expect(mocks.remove).not.toHaveBeenCalled();
+});
+it('keeps a photo if the photo-only save response is interrupted', async () => {
+  mocks.update.mockRejectedValue(new Error('interrupted response'));
+  await expect(saveFoodPhoto('food', file, t)).rejects.toThrow('interrupted response');
+  expect(mocks.remove).not.toHaveBeenCalled();
 });

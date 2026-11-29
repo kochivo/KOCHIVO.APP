@@ -3,9 +3,10 @@ import { workbookSourceSchema } from '@/features/plan-source';
 
 const integer = (min: number, max: number) => z.number().int().min(min).max(max);
 const text = (max: number) => z.string().trim().min(1).max(max);
-const targets = z.object({ kcal: integer(800, 8000), protein: integer(0, 1000), carbs: integer(0, 2000), fat: integer(0, 1000) });
+const targets = z.object({ kcal: z.number().min(800).max(8000), protein: z.number().min(0).max(1000),
+  carbs: z.number().min(0).max(2000), fat: z.number().min(0).max(1000) });
 const food = z.object({
-  name: text(60), amount: z.number().positive().max(5000), unit: z.enum(['g', 'ml', 'piece']),
+  name: text(60), amount: z.number().positive().max(5000), unit: z.enum(['g', 'ml', 'piece', 'cup']),
   gramsPerUnit: z.number().min(0.1).max(1000), kcal: z.number().min(0).max(10000),
   protein: z.number().min(0).max(5000), carbs: z.number().min(0).max(5000), fat: z.number().min(0).max(5000),
 }).refine(row => {

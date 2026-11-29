@@ -1,6 +1,6 @@
 import { sheetNumber } from './sheet-values';
 
-export type PortionUnit = 'g' | 'ml' | 'piece';
+export type PortionUnit = 'g' | 'ml' | 'piece' | 'cup';
 export type SheetFood = { name: string; amount: number; unit: PortionUnit; kcal: number; protein: number; carbs: number; fat: number; note: string };
 type Targets = Pick<SheetFood, 'kcal' | 'protein' | 'carbs' | 'fat'>;
 export type NutritionSheet = { meals: { name: string; items: SheetFood[] }[]; targets: Targets | null; water: number | null; invalidWater: boolean };
@@ -11,6 +11,7 @@ export function hasNutritionHeader(rows: string[][]) {
 }
 
 function foodUnit(label: string): PortionUnit {
+  if (/^(cup[s]?|كوب|كوباية)$/i.test(label)) return 'cup';
   if (/^(g|gram[s]?|جم|غ|جرام|غرام)$/i.test(label)) return 'g';
   if (/^(ml|مل|مليلتر|مللي)$/i.test(label)) return 'ml';
   if (/^(pc[s]?|piece[s]?|حبة|حبه|قطعة|وحدة)$/i.test(label)) return 'piece';
@@ -42,8 +43,8 @@ export function parseNutritionSheet(rows: string[][]): NutritionSheet {
   const targetIndex = rows.slice(0, header).findIndex(row => /total kcal/i.test(row[1] ?? ''));
   const targetRow = rows[targetIndex + 1] ?? [];
   const targets = targetIndex < 0 ? null : {
-    kcal: sheetNumber(targetRow[1], 800, 8000, true), protein: sheetNumber(targetRow[2], 0, 1000, true),
-    carbs: sheetNumber(targetRow[4], 0, 2000, true), fat: sheetNumber(targetRow[6], 0, 1000, true),
+    kcal: sheetNumber(targetRow[1], 800, 8000), protein: sheetNumber(targetRow[2], 0, 1000),
+    carbs: sheetNumber(targetRow[4], 0, 2000), fat: sheetNumber(targetRow[6], 0, 1000),
   };
   const waterValue = rows.slice(0, header).find(row => /الماء يوميًا|water.*lit/i.test(row[4] ?? ''))?.[6];
   const water = waterValue && Number(waterValue) >= 0.5 && Number(waterValue) <= 10 ? Math.round(Number(waterValue) * 1000) : null;

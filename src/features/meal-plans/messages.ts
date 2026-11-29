@@ -3,7 +3,7 @@ import { defineMessages } from '@/core/i18n/messages';
 import { arStd } from './standard/messages';
 
 export const foodFormMessages = defineMessages({
-  ar: {
+  ar: { addPhoto: 'ضيف صورة', editPhoto: 'عدّل الصورة', photoAction: 'صورة الأكلة: {name}',
     title: 'أكلة جديدة', subtitle: 'هتظهر في مكتبتك وفي أنظمة لاعيبتك', cancel: 'إلغاء', save: 'احفظ الأكلة',
     copyTitle: 'اعمل نسخة من الأكلة', saveCopy: 'احفظ النسخة', invalidValue: 'راجع القيمة دي', invalidCalories: 'السعرات لازم تكون من 0 لـ900', invalidMacros: 'مجموع البروتين والكارب والدهون لازم يكون 100 جرام أو أقل', invalidWeight: 'وزن الوحدة لازم يكون أكبر من صفر ولحد 10000 جرام',
     identity: 'الاسم والصورة', nameAr: 'بالعربي', nameEn: 'بالإنجليزي', nutrition: 'القيم الغذائية', per100: 'لكل 100 جرام',
@@ -12,7 +12,7 @@ export const foodFormMessages = defineMessages({
     portion: '{name} ({grams} جرام)', grams100: '100 جرام', ok: 'السعرات مظبوطة', warn: 'الماكروز بتطلع {calculated} سعر، وانت كاتب {kcal}. راجع الأرقام',
     saved: 'اتحفظت {name} في مكتبتك', kcal: '{value} سعر',
   },
-  arStd: {
+  arStd: { addPhoto: 'أضف صورة', editPhoto: 'عدّل الصورة', photoAction: 'صورة الطعام: {name}',
     title: 'أكلة جديدة', subtitle: 'ستظهر في مكتبتك وفي أنظمة لاعبيك', cancel: 'إلغاء', save: 'احفظ الأكلة',
     copyTitle: 'إنشاء نسخة من الأكلة', saveCopy: 'احفظ النسخة', invalidValue: 'راجع هذه القيمة', invalidCalories: 'يجب أن تكون السعرات بين 0 و900', invalidMacros: 'يجب ألا يتجاوز مجموع البروتين والكربوهيدرات والدهون 100 جرام', invalidWeight: 'يجب أن يكون وزن الوحدة أكبر من صفر وحتى 10000 جرام',
     identity: 'الاسم والصورة', nameAr: 'بالعربية', nameEn: 'بالإنجليزية', nutrition: 'القيم الغذائية', per100: 'لكل 100 جرام',
@@ -21,7 +21,7 @@ export const foodFormMessages = defineMessages({
     portion: '{name} ({grams} جرام)', grams100: '100 جرام', ok: 'السعرات متوافقة', warn: 'الماكروز تعطي {calculated} سعرة، وأنت كتبت {kcal}. راجع الأرقام',
     saved: 'تم حفظ {name} في مكتبتك', kcal: '{value} سعرة',
   },
-  en: {
+  en: { addPhoto: 'Add photo', editPhoto: 'Edit photo', photoAction: 'Food photo: {name}',
     title: 'New food', subtitle: 'Available in your library and player plans', cancel: 'Cancel', save: 'Save food',
     copyTitle: 'Copy food', saveCopy: 'Save copy', invalidValue: 'Check this value', invalidCalories: 'Enter 0 to 900 kcal', invalidMacros: 'Protein, carbs and fat must total 100 g or less', invalidWeight: 'Enter a weight above 0 and up to 10,000 g',
     identity: 'Name and photo', nameAr: 'Arabic name', nameEn: 'English name', nutrition: 'Nutrition', per100: 'Per 100 grams',

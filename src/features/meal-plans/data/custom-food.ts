@@ -94,6 +94,18 @@ async function removePhoto(client: Awaited<ReturnType<typeof planClient>>, path:
 export async function createCustomFood(input: CustomFoodInput): Promise<ActionResult<Food>> {
   return writeCustomFood(input);
 }
+export async function updateCustomFoodPhoto(id: string, photoPath: string): Promise<ActionResult<Food>> {
+  const t = await getT(messages), client = await planClient();
+  const auth = await client.auth.getUser(), owner = auth.data.user?.id;
+  if (auth.error || !owner || !z.uuid().safeParse(id).success
+    || !new RegExp(`^captain-food-photos/${owner}/[0-9a-f-]+\\.jpg$`).test(photoPath)) return fail(t('invalidCustomFood'));
+  const previous = await client.from('foods').select('photo_path').eq('id', id).eq('owner_id', owner).single();
+  if (previous.error) return fail(t('couldntSaveTryAgain'));
+  const result = await client.from('foods').update({ photo_path: photoPath }).eq('id', id).eq('owner_id', owner).select('*').single();
+  if (result.error) return fail(t('couldntSaveTryAgain'));
+  if (previous.data.photo_path && previous.data.photo_path !== photoPath) await removePhoto(client, previous.data.photo_path);
+  return ok(toFood(result.data));
+}
 
 export async function updateCustomFood(id: string, input: CustomFoodInput): Promise<ActionResult<Food>> {
   if (!z.uuid().safeParse(id).success) return fail((await getT(messages))('invalidCustomFood'));

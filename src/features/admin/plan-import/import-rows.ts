@@ -26,17 +26,20 @@ export function importRows(input: ImportPayload, durationNotes: string, fingerpr
     })),
   };
   return {
-    fingerprint, source: input.source, targets: input.targets, water: input.water,
+    fingerprint, source: input.source, targets: input.targets ? {
+      kcal: Math.round(input.targets.kcal), protein: Math.round(input.targets.protein),
+      carbs: Math.round(input.targets.carbs), fat: Math.round(input.targets.fat),
+    } : null, water: input.water,
     meals: input.meals.map(meal => ({
       id: uuidv7(), name: meal.name, items: meal.items.map(row => {
         const grams = row.amount * row.gramsPerUnit;
         const rate = (value: number) => Math.round(value / grams * 1000) / 10;
         return {
           id: uuidv7(), foodId: uuidv7(), name: row.name, grams,
-          unit: row.unit === 'g' ? null : row.unit,
+          unit: row.unit === 'g' ? null : row.unit === 'cup' ? 'piece' : row.unit,
           units: row.unit === 'g' ? [] : [{
-            key: row.unit, name_ar: row.unit === 'ml' ? 'مل' : 'حبة',
-            name_en: row.unit === 'ml' ? 'ml' : 'piece', grams: row.gramsPerUnit,
+            key: row.unit === 'cup' ? 'piece' : row.unit, name_ar: row.unit === 'ml' ? 'مل' : row.unit === 'cup' ? 'كوب' : 'حبة',
+            name_en: row.unit, grams: row.gramsPerUnit,
           }],
           kcal: rate(row.kcal), protein: rate(row.protein), carbs: rate(row.carbs), fat: rate(row.fat),
         };

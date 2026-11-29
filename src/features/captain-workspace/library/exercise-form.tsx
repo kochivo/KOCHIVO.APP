@@ -17,7 +17,7 @@ import { Chip } from '@/ui/chip';
 import { LoadingState } from '@/ui/loading-state';
 import { useToast } from '@/ui/toast';
 import type { LibraryExercise } from '@/features/programs';
-import { loadExerciseForm, loadExerciseNames, loadLibraryExercise, saveCustom } from '../training/data/editor-actions';
+import { loadExerciseForm, loadExerciseNames, loadLibraryExercise } from '../training/data/editor-actions';
 import { ExercisePreview, bodyParts, secondaryOptions, tools } from './exercise-preview';
 import type { ExerciseValues } from './exercise-preview';
 import { ExerciseDetail } from './exercise-detail';
@@ -26,6 +26,8 @@ import type { ExerciseName } from './similar-exercise';
 import { messages } from './messages';
 import { exerciseReturnPath } from '../training/custom-exercise';
 import { searchLibraryExercises } from './data/search';
+import { saveExerciseWithMedia } from './data/exercise-media';
+import { ExerciseMediaFields } from './exercise-media-fields';
 export { exerciseReturnPath } from '../training/custom-exercise';
 
 export async function refreshSavedExercise(saved: LibraryExercise, exerciseId?: string) {
@@ -75,6 +77,7 @@ function FormFields({ exercise, returnTo }: { exercise: LibraryExercise | null; 
     bodyPart: exercise?.body_part ?? 'chest', target: exercise?.target ?? '', equipment: exercise?.equipment ?? '',
     secondaryMuscles: exercise?.secondary_muscles ?? [], instructions: exercise?.instructions_ar ?? [], video: exercise?.video_url ?? '' }));
   const [busy, setBusy] = useState(false), saving = useRef(false);
+  const [image, setImage] = useState<File | null>(null), [videoFile, setVideoFile] = useState<File | null>(null);
   const [error, setError] = useState(''), [fields, setFields] = useState<Record<string, string>>({});
   const [detail, setDetail] = useState<LibraryExercise | null>(null), [detailBusy, setDetailBusy] = useState(false);
   const destination = exerciseReturnPath(returnTo);
@@ -95,7 +98,7 @@ function FormFields({ exercise, returnTo }: { exercise: LibraryExercise | null; 
     saving.current = true; setBusy(true); setError(''); setFields({});
     let navigating = false;
     try {
-      const result = await saveCustom(values, exercise?.id);
+      const result = await saveExerciseWithMedia(values, image, videoFile, t, exercise?.id);
       if (result.error !== undefined) { setError(result.error); setFields(result.fields ?? {}); return; }
       await refreshSavedExercise(result.data, exercise?.id);
       toast.success(t('saved', { name: result.data.name_ar ?? result.data.name_en }));
@@ -177,7 +180,9 @@ function FormFields({ exercise, returnTo }: { exercise: LibraryExercise | null; 
       </div>
       <div className="min-w-0 space-y-stack min-[761px]:sticky min-[761px]:top-3">
         <section className="glass space-y-stack rounded-card border border-line-soft p-card">
-          <div className="flex flex-wrap items-center justify-between gap-inline"><h2 className="font-bold">{t('videoSection')}</h2><span className="text-xs text-muted">{t('videoUploadLater')}</span></div>
+          <h2 className="font-bold">{t('mediaSection')}</h2>
+          <ExerciseMediaFields image={image} video={videoFile} imagePath={values.mediaPath === undefined ? exercise?.media_path : values.mediaPath}
+            onImage={setImage} onVideo={setVideoFile} onRemoveImage={() => { setImage(null); patch({ mediaPath: null }); }} />
           <label className="block text-sm text-muted">{t('videoLink')}<input {...invalid('video')} type="url" dir="ltr" maxLength={500} value={values.video} onChange={event => patch({ video: event.target.value })} className={`${editableFieldClass} ${inputClass}`} /></label>
           <p className="text-sm text-muted">{t('videoHint')}</p>{fieldError('video')}
           <ExerciseVideoPreview url={values.video} name={values.name || values.nameEn} invalidMessage={t('videoError')} />
