@@ -12,6 +12,12 @@ export function portionGramsPerUnit(form: FormData, row: Pick<SheetFood, 'name' 
   return row.unit === 'ml' ? weight / 100 : weight;
 }
 
+export function mappedFood(row: SheetFood, gramsPerUnit: number) {
+  const factor = row.per100 ? row.amount * gramsPerUnit / 100 : 1;
+  return { ...row, name: portionName(row), gramsPerUnit,
+    kcal: row.kcal * factor, protein: row.protein * factor, carbs: row.carbs * factor, fat: row.fat * factor };
+}
+
 export function conversionFoods(plan: NutritionSheet) {
   return Array.from(new Map(plan.meals.flatMap(meal => meal.items
     .filter(food => food.unit !== 'g').map(food => [portionKey(food), food]))).values());

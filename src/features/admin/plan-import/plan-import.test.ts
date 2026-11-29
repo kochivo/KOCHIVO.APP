@@ -25,6 +25,14 @@ const week = {
 };
 
 describe('admin workbook import', () => {
+  it('handles sparse Excel preamble and merged header cells without crashing during discovery', () => {
+    const title: string[] = []; title[1] = 'COACH ZYEAD';
+    const header: string[] = [];
+    Object.assign(header, { 0: '#', 1: 'التمرين', 3: 'العضلة', 4: 'مجاميع التسخين', 5: 'المجاميع الفعلية', 6: 'التكرارات المستهدفة', 7: 'RIR', 12: 'الراحة', 15: 'ملاحظات خاصة' });
+    const exercise: string[] = []; Object.assign(exercise, { 1: 'Press', 5: '2', 6: '6-8', 7: '2~1' });
+    expect(parseTrainingSheets([{ name: 'Week 1', rows: [title, header, ['', 'TORSO A'], exercise] }]).days[0]?.exercises)
+      .toMatchObject([{ name: 'Press', sets: 2, repsMin: 6, repsMax: 8 }]);
+  });
   it('accepts cup portions and decimal daily targets from Ahmed’s diet', () => {
     const rows = [['', 'TOTAL KCAL'], ['', '1997.3', '175.1', '', '178.6', '', '55.8'],
       ...nutrition.map((row, index) => index === 3

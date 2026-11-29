@@ -1,6 +1,7 @@
 import { sheetNumber } from './sheet-values';
 import type { Sheet } from './sheet-values';
 import { canonicalTrainingRow, trainingColumns } from './training-columns';
+import { prescriptionText, restSeconds } from './training-values';
 
 export type SheetExercise = {
   name: string; sets: number; repsMin: number; repsMax: number | null; rest: number | null;
@@ -13,19 +14,19 @@ export type TrainingSheet = { weeks: number; days: TrainingDay[] };
 function exerciseFromRow(row: string[]): SheetExercise {
   const [, name = '', setsText, rirText = '', reps = '', warmup = '', , , , , restText = '', , , note = ''] = row;
   const sets = sheetNumber(setsText, 1, 20, true);
-  const failure = /^(failure|للفشل)$/i.test(reps);
-  const [minimum, maximum = minimum] = reps.split(/\s*[-–]\s*/);
+  const repText = prescriptionText(reps);
+  const failure = /^(failure|للفشل|حتى الفشل|فشل|amrap|max)$/i.test(repText);
+  const [minimum, maximum = minimum] = repText.split(/\s*[-–]\s*/);
   const repsMin = failure ? 1 : sheetNumber(minimum, 1, 100, true);
   const repsMax = failure ? null : sheetNumber(maximum, repsMin, 100, true);
-  if (!failure && !/^\d+(?:\s*[-–]\s*\d+)?$/.test(reps)) throw new Error('invalidNumber');
+  if (!failure && !/^\d+(?:\s*[-–]\s*\d+)?$/.test(repText)) throw new Error('invalidNumber');
   const entries = rirText.split(/\s*[-–]\s*/);
   const perSet = entries.length === sets && entries.every(value => /^[0-5]$/.test(value));
   // A single target in the sheet applies to every working set.
   const valid = rirText === '' || /^[0-5]$/.test(rirText) || perSet;
   const rirs = Array.from({ length: sets }, (_, index) => perSet ? Number(entries[index])
     : /^[0-5]$/.test(rirText) ? Number(rirText) : /^[0-5]$/.test(entries[index] ?? '') ? Number(entries[index]) : null);
-  const rest = restText ? sheetNumber(restText, 0, 900, true) : null;
-  if (rest !== null && rest % 15 !== 0) throw new Error('invalidRest');
+  const rest = restSeconds(restText);
   return { name, sets, repsMin, repsMax, rirs, rirText: valid ? '' : rirText, warmup, rest, muscle: row[27] ?? '', note };
 }
 
@@ -50,22 +51,28 @@ function generalWarmup(rows: string[][]) {
   return items;
 }
 
-function parseWeek({ rows }: Sheet): TrainingDay[] {
+function parseWeek({ rows, name: sheetName }: Sheet): TrainingDay[] {
   const header = rows.findIndex(row => trainingColumns(row) !== null);
   if (header < 0) throw new Error('unknownFormat');
   const columns = trainingColumns(rows[header] ?? []);
   if (!columns) throw new Error('unknownFormat');
   const days: TrainingDay[] = [];
   const warmup = generalWarmup(rows);
-  for (const sourceRow of rows.slice(header + 1)) {
+  for (const [offset, sourceRow] of rows.slice(header + 1).entries()) {
+    if (trainingColumns(sourceRow)) continue;
     const row = canonicalTrainingRow(sourceRow, columns);
     const name = row[1];
-    if (!name) continue;
+    if (!name) {
+      if (row[2] || row[3] || row[4] || row[5]) throw new Error(`${sheetName} · ${header + offset + 2}`);
+      continue;
+    }
     if (/weekly training volume|حجم التدريب/i.test(name)) break;
     if (!row[2] && !row[3] && !row[4] && !row[5]) {
+      if (!/^week\s+\d+$/i.test(sheetName)) throw new Error(`${sheetName} · ${header + offset + 2}`);
       const items = /^torso\b/i.test(name) ? warmup.upper : /^limbs\b/i.test(name) ? warmup.lower : [];
       days.push({ name, exercises: [], warmup: items });
     } else {
+      if (!days.length || (row[0] && days.at(-1)?.name !== row[0])) days.push({ name: row[0] || sheetName, exercises: [], warmup: [] });
       const day = days.at(-1);
       if (!day) throw new Error('invalidDay');
       day.exercises.push(exerciseFromRow(row));
@@ -78,7 +85,12 @@ function parseWeek({ rows }: Sheet): TrainingDay[] {
 export function parseTrainingSheets(sheets: Sheet[]): TrainingSheet {
   const weeks = sheets.filter(sheet => /^week\s+\d+$/i.test(sheet.name))
     .sort((a, b) => Number(a.name.match(/\d+/)?.[0]) - Number(b.name.match(/\d+/)?.[0]));
-  if (!weeks.length || weeks.length > 12 || weeks.some((sheet, index) => Number(sheet.name.match(/\d+/)?.[0]) !== index + 1)) {
+  if (!weeks.length) {
+    const tables = sheets.filter(sheet => sheet.rows.some(row => trainingColumns(row)));
+    if (!tables.length) throw new Error('unknownFormat');
+    return { weeks: 1, days: tables.flatMap(parseWeek) };
+  }
+  if (weeks.length > 12 || weeks.some((sheet, index) => Number(sheet.name.match(/\d+/)?.[0]) !== index + 1)) {
     throw new Error('unknownFormat');
   }
   const [days, ...others] = weeks.map(parseWeek);

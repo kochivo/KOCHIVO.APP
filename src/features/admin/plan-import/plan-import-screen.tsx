@@ -10,18 +10,24 @@ import { findImportCaptain, savePlanImport } from './actions';
 import { messages } from './messages';
 import { NutritionPreview } from './nutrition-preview';
 import { TrainingPreview } from './training-preview';
-import { portionGramsPerUnit, portionName, reviewNumber } from './import-review-model';
+import { mappedFood, portionGramsPerUnit, portionName, reviewNumber } from './import-review-model';
 import type { Review } from './import-review-model';
+import { WorkbookMapper } from './workbook-mapper';
+import type { MappingWorkbook } from './workbook-mapping';
+import { messages as mappingMessages } from './mapping/messages';
 
 const field = 'min-h-12 w-full rounded-control border border-line bg-surface px-stack text-ink';
 
 export function PlanImportScreen() {
   const locale = useLocale(), t = useT(messages);
+  const mt = useT(mappingMessages);
   const [captain, setCaptain] = useState<{ id: string; full_name: string; email: string } | null>(null);
   const [kind, setKind] = useState<Review['kind']>('nutrition');
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState('');
   const [review, setReview] = useState<Review | null>(null);
+  const [workbook, setWorkbook] = useState<MappingWorkbook | null>(null);
+  const [mappingOpen, setMappingOpen] = useState(false);
   const [pending, setPending] = useState<'finding' | 'reading' | 'saving' | null>(null);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
@@ -40,6 +46,8 @@ export function PlanImportScreen() {
 
   function resetReview() {
     setReview(null);
+    setWorkbook(null);
+    setMappingOpen(false);
     setSaved(false);
     setError('');
     importId.current = '';
@@ -61,8 +69,17 @@ export function PlanImportScreen() {
     if (!file) return;
     return run('reading', async () => {
       try {
-        const { prepareWorkbook } = await import('./prepare-workbook');
-        setReview(await prepareWorkbook(file, kind));
+        const { readImportWorkbook, reviewImportWorkbook } = await import('./prepare-workbook');
+        setReview(null);
+        setWorkbook(null);
+        setMappingOpen(false);
+        const loaded = await readImportWorkbook(file);
+        setWorkbook(loaded);
+        try { setReview(reviewImportWorkbook(loaded, kind)); }
+        catch (cause) {
+          if (cause instanceof Error && cause.message === 'differentWeeks') { setWorkbook(null); throw cause; }
+          setMappingOpen(true); setError(mt('fallback'));
+        }
         importId.current = uuidv7();
       } catch (cause) {
         const code = cause instanceof Error ? cause.message : '';
@@ -87,8 +104,7 @@ export function PlanImportScreen() {
       const base = { id: importId.current, captainId: captain.id, title, kind: review.kind, source: review.source };
       const plan = review.kind === 'nutrition' ? {
         targets: review.plan.targets, water: review.plan.water, meals: review.plan.meals.map(meal => ({
-          name: meal.name, items: meal.items.map(row => ({ ...row, name: portionName(row),
-            gramsPerUnit: portionGramsPerUnit(form, row) })),
+          name: meal.name, items: meal.items.map(row => mappedFood(row, portionGramsPerUnit(form, row))),
         })),
       } : {
         weeks: review.plan.weeks, days: review.plan.days.map((day, dayIndex) => ({
@@ -140,8 +156,13 @@ export function PlanImportScreen() {
         <p id="workbook-hint" className="text-sm text-muted">{t('hint')}</p>
         <Button variant={review ? 'secondary' : 'primary'} disabled={!file} onClick={preview} block={false}>{t('review')}</Button>
       </fieldset>
-      {!review && !pending && <p className="text-sm text-muted">{t('empty')}</p>}
+      {!review && !workbook && !pending && <p className="text-sm text-muted">{t('empty')}</p>}
+      {workbook && !mappingOpen && !saved && <Button variant="secondary" disabled={pending !== null} block={false}
+        onClick={() => { setReview(null); setMappingOpen(true); }}>{mt('edit')}</Button>}
     </section>
+    {workbook && mappingOpen && <WorkbookMapper workbook={workbook} kind={kind} disabled={pending !== null} onReview={next => {
+      setReview(next); setMappingOpen(false); setError(''); setSaved(false); importId.current = uuidv7();
+    }} />}
     {review && <form onSubmit={event => { event.preventDefault(); void save(new FormData(event.currentTarget)); }}
       className="glass space-y-card-gap rounded-card p-card">
       <p className="text-sm text-muted">{t('reviewHint')}</p>

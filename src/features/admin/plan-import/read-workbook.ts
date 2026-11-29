@@ -1,6 +1,7 @@
 import { maxWorkbookBytes, xlsxZip } from './xlsx-zip';
 import { cellDisplay } from './xlsx-cell-format';
 import type { Sheet } from './sheet-values';
+import { positionedRows } from './positioned-rows';
 
 function documentFromXml(xml: string | null) {
   if (!xml || /<!DOCTYPE|<!ENTITY/i.test(xml)) throw new Error('invalidFile');
@@ -38,9 +39,9 @@ function readRows(doc: Document, strings: string[], formats: { id: number; code:
       display[index] = url && value !== url ? [value, url].filter(Boolean).join('\n') : value;
     }
     if (display.length) displayRows.push(Array.from(display, value => value ?? ''));
-    return values;
+    return { row: row.getAttribute('r'), values };
   });
-  return { rows: rawRows, displayRows };
+  return { rows: positionedRows(rawRows), displayRows };
 }
 
 const relationshipId = (node: Element) => node.getAttributeNS(

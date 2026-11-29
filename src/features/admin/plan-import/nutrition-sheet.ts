@@ -1,7 +1,7 @@
 import { sheetNumber } from './sheet-values';
 
 export type PortionUnit = 'g' | 'ml' | 'piece' | 'cup';
-export type SheetFood = { name: string; amount: number; unit: PortionUnit; kcal: number; protein: number; carbs: number; fat: number; note: string };
+export type SheetFood = { name: string; amount: number; unit: PortionUnit; kcal: number; protein: number; carbs: number; fat: number; note: string; per100?: boolean };
 type Targets = Pick<SheetFood, 'kcal' | 'protein' | 'carbs' | 'fat'>;
 export type NutritionSheet = { meals: { name: string; items: SheetFood[] }[]; targets: Targets | null; water: number | null; invalidWater: boolean };
 

@@ -26,6 +26,18 @@ it('renders no KO during server rendering, including production builds', () => {
   expect(renderToStaticMarkup(createElement(KoPreview, { role: 'captain' }))).toBe('');
 });
 
+it.each(['ar', 'en'] as const)('opens captain chat above its end-side launcher in %s', locale => {
+  for (const role of ['captain', 'player'] as const) {
+    const html = renderToStaticMarkup(createElement(LocaleProvider, { locale }, createElement(KoPanel, {
+      role, expression: 'welcome', onExpression() {}, onClose() {}, openerId: 'opener', interactive: true,
+    })));
+    const dialog = html.match(/<dialog[^>]+>/)?.[0] ?? '';
+    expect(dialog).toContain(role === 'captain' ? 'lg:end-20' : 'lg:start-[max(1rem,var(--safe-start))]');
+    if (role === 'captain') expect(dialog).not.toContain('lg:start-[max(1rem,var(--safe-start))]');
+    expect(dialog).toContain('max-lg:inset-x-0');
+  }
+});
+
 it('offers a text composer and microphone on the explicit demo only', () => {
   const html = renderToStaticMarkup(createElement(LocaleProvider, { locale: 'en' }, createElement(KoPanel, {
     role: 'captain', expression: 'welcome', onExpression() {}, onClose() {}, openerId: 'opener', interactive: true,
